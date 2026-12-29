@@ -5,16 +5,26 @@ namespace Tests\Feature;
 use App\Interfaces\BranchInterface;
 use App\Models\Branch;
 use App\Models\User;
+use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class BranchTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(PermissionSeeder::class);
+    }
+
     public function test_authenticated_user_renders_branch_page(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithBranchPermissions();
 
         $this->actingAs($user)
             ->get(route('branch.all'))
@@ -24,7 +34,7 @@ class BranchTest extends TestCase
 
     public function test_ajax_request_returns_branch_datatables_data(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithBranchPermissions();
         Branch::create([
             'name' => 'Central Pharmacy',
             'code' => 'BR-001',
@@ -54,7 +64,7 @@ class BranchTest extends TestCase
 
     public function test_add_branch_creates_record_and_returns_201(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithBranchPermissions();
 
         $this->actingAs($user)
             ->post(route('branch.add'), [
@@ -78,7 +88,7 @@ class BranchTest extends TestCase
 
     public function test_edit_branch_returns_branch_details(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithBranchPermissions();
         $branch = Branch::create([
             'name' => 'Central Pharmacy',
             'code' => 'BR-001',
@@ -97,7 +107,7 @@ class BranchTest extends TestCase
 
     public function test_update_branch_modifies_record_and_returns_success(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithBranchPermissions();
         $branch = Branch::create([
             'name' => 'Central Pharmacy',
             'code' => 'BR-001',
@@ -127,7 +137,7 @@ class BranchTest extends TestCase
 
     public function test_delete_branch_removes_record_and_returns_success(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithBranchPermissions();
         $branch = Branch::create([
             'name' => 'Central Pharmacy',
             'code' => 'BR-001',
@@ -146,7 +156,7 @@ class BranchTest extends TestCase
 
     public function test_add_branch_returns_500_when_repository_fails(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithBranchPermissions();
 
         $this->mock(BranchInterface::class)
             ->shouldReceive('createBranch')
@@ -182,5 +192,25 @@ class BranchTest extends TestCase
 
         $this->assertNull($result);
         $this->assertSame(1, Branch::count());
+    }
+
+    /**
+     * @param  list<string>|null  $permissions
+     */
+    private function userWithBranchPermissions(?array $permissions = null): User
+    {
+        $user = User::factory()->create();
+        $role = Role::firstOrCreate(['name' => 'Branch Tester', 'guard_name' => 'web']);
+        $role->syncPermissions($permissions ?? [
+            'branches.view',
+            'branches.create',
+            'branches.edit',
+            'branches.delete',
+        ]);
+        $user->assignRole($role);
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        return $user;
     }
 }
