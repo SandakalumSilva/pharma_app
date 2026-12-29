@@ -121,7 +121,7 @@ $(document).ready(function () {
                 form[0].reset();
 
                 // Restore Add Branch mode
-                form.attr("action", "{{ route('branch.add') }}");
+                form.attr("action", form.data("add-url"));
 
                 $("#branchModal h2").text("Add New Branch");
 
