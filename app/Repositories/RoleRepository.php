@@ -3,10 +3,12 @@
 namespace App\Repositories;
 
 use App\Interfaces\RoleInterface;
+use App\Traits\RecordsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -18,6 +20,8 @@ use Yajra\DataTables\Facades\DataTables;
 
 class RoleRepository implements RoleInterface
 {
+    use RecordsActivity;
+
     /** @var list<string> */
     protected const SYSTEM_ROLES = ['super admin', 'admin', 'super-admin', 'super_admin'];
 
@@ -112,15 +116,19 @@ class RoleRepository implements RoleInterface
             $permissions = $this->resolveAssignablePermissions($data['permissions'] ?? []);
             $role->syncPermissions($permissions);
 
-            activity()
-                ->performedOn($role)
-                ->causedBy(auth()->user())
-                ->withProperties([
+            $this->recordActivity(
+                Auth::user(),
+                'roles',
+                'created',
+                "Created role {$role->name}.",
+                [
+                    'role_id' => $role->id,
                     'name' => $role->name,
                     'guard_name' => $role->guard_name,
                     'permissions' => $permissions,
-                ])
-                ->log('role_created');
+                ],
+                $role
+            );
 
             app(PermissionRegistrar::class)->forgetCachedPermissions();
             DB::commit();
@@ -160,25 +168,33 @@ class RoleRepository implements RoleInterface
             }
 
             if ($oldName !== $role->name) {
-                activity()
-                    ->performedOn($role)
-                    ->causedBy(auth()->user())
-                    ->withProperties([
+                $this->recordActivity(
+                    Auth::user(),
+                    'roles',
+                    'updated',
+                    "Updated role {$role->name}.",
+                    [
+                        'role_id' => $role->id,
                         'old' => ['name' => $oldName],
                         'attributes' => ['name' => $role->name],
-                    ])
-                    ->log('role_updated');
+                    ],
+                    $role
+                );
             }
 
             if ($permissionsChanged) {
-                activity()
-                    ->performedOn($role)
-                    ->causedBy(auth()->user())
-                    ->withProperties([
+                $this->recordActivity(
+                    Auth::user(),
+                    'roles',
+                    'permissions_assigned',
+                    "Assigned permissions to role {$role->name}.",
+                    [
+                        'role_id' => $role->id,
                         'old_permissions' => $oldPermissions,
                         'permissions' => $newPermissions,
-                    ])
-                    ->log('permissions_assigned');
+                    ],
+                    $role
+                );
             }
 
             app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -217,15 +233,19 @@ class RoleRepository implements RoleInterface
         DB::beginTransaction();
 
         try {
-            activity()
-                ->performedOn($role)
-                ->causedBy(auth()->user())
-                ->withProperties([
+            $this->recordActivity(
+                Auth::user(),
+                'roles',
+                'deleted',
+                "Deleted role {$role->name}.",
+                [
+                    'role_id' => $role->id,
                     'name' => $role->name,
                     'guard_name' => $role->guard_name,
                     'permissions' => $role->getPermissionNames()->values()->all(),
-                ])
-                ->log('role_deleted');
+                ],
+                $role
+            );
 
             $deleted = $role->delete();
 

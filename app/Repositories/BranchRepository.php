@@ -4,13 +4,17 @@ namespace App\Repositories;
 
 use App\Interfaces\BranchInterface;
 use App\Models\Branch;
+use App\Traits\RecordsActivity;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class BranchRepository implements BranchInterface
 {
+    use RecordsActivity;
+
     public function getBranchQuery(): Builder
     {
         return Branch::query()
@@ -24,6 +28,19 @@ class BranchRepository implements BranchInterface
 
         try {
             $branch = Branch::create($this->normalizeBranchData($data));
+
+            $this->recordActivity(
+                Auth::user(),
+                'branches',
+                'created',
+                "Created branch {$branch->name}.",
+                [
+                    'branch_id' => $branch->id,
+                    'name' => $branch->name,
+                    'code' => $branch->code,
+                ],
+                $branch
+            );
 
             DB::commit();
 
@@ -43,7 +60,24 @@ class BranchRepository implements BranchInterface
         DB::beginTransaction();
 
         try {
+            $oldAttributes = $branch->only(['name', 'code', 'city', 'is_active']);
             $updated = $branch->update($this->normalizeBranchData($data));
+
+            if ($updated) {
+                $this->recordActivity(
+                    Auth::user(),
+                    'branches',
+                    'updated',
+                    "Updated branch {$branch->name}.",
+                    [
+                        'branch_id' => $branch->id,
+                        'name' => $branch->name,
+                        'old' => $oldAttributes,
+                        'attributes' => $branch->only(['name', 'code', 'city', 'is_active']),
+                    ],
+                    $branch
+                );
+            }
 
             DB::commit();
 
@@ -64,7 +98,22 @@ class BranchRepository implements BranchInterface
         DB::beginTransaction();
 
         try {
+            $branchDetails = [
+                'branch_id' => $branch->id,
+                'name' => $branch->name,
+                'code' => $branch->code,
+            ];
             $deleted = $branch->delete();
+
+            if ($deleted) {
+                $this->recordActivity(
+                    Auth::user(),
+                    'branches',
+                    'deleted',
+                    "Deleted branch {$branchDetails['name']}.",
+                    $branchDetails
+                );
+            }
 
             DB::commit();
 

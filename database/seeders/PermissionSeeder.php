@@ -17,6 +17,7 @@ class PermissionSeeder extends Seeder
         'dashboard' => ['view'],
         'branches' => ['view', 'create', 'edit', 'delete'],
         'roles' => ['view', 'create', 'edit', 'delete'],
+        'settings' => ['view', 'edit'],
     ];
 
     /**

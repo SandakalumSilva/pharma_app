@@ -12,6 +12,8 @@ export default defineConfig({
                 'resources/js/dashboard.js',
                 'resources/js/user.js',
                 'resources/js/role.js',
+                'resources/js/activitylog.js',
+                'resources/js/setting.js',
             ],
             refresh: true,
         }),

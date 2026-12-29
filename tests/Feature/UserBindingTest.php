@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\UserController;
 use App\Interfaces\UserInterface;
+use App\Interfaces\UserServiceInterface;
 use App\Models\Branch;
 use App\Models\User;
 use App\Repositories\UserRepository;
+use App\Services\UserService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,9 +16,10 @@ class UserBindingTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_interface_resolves_to_user_repository(): void
+    public function test_user_repository_and_service_interfaces_resolve_to_their_implementations(): void
     {
         $this->assertInstanceOf(UserRepository::class, app(UserInterface::class));
+        $this->assertInstanceOf(UserService::class, app(UserServiceInterface::class));
         $this->assertInstanceOf(UserController::class, app(UserController::class));
     }
 
@@ -48,6 +51,7 @@ class UserBindingTest extends TestCase
                 'data',
             ]);
 
-        $this->assertStringContainsString('Central Pharmacy (Default)', $response->json('data.0.branches'));
+        $this->assertStringContainsString('Central Pharmacy', $response->json('data.0.branches'));
+        $this->assertStringNotContainsString('(Default)', $response->json('data.0.branches'));
     }
 }

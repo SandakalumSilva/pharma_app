@@ -3,14 +3,21 @@
      class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-slate-800 bg-[#00008B] transition-transform duration-200 lg:translate-x-0">
      <div class="flex h-20 items-center gap-3 border-b border-slate-100 px-6">
          <div
-             class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-950/30">
-             <svg viewBox="0 0 24 24" fill="none" class="h-6 w-6" stroke="currentColor" stroke-width="1.8">
+             class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-950/30">
+             <svg id="sidebarBrandIcon" viewBox="0 0 24 24" fill="none" class="h-6 w-6" stroke="currentColor" stroke-width="1.8">
                  <path d="M4.5 8.5 8.5 4.5h7l4 4v7l-4 4h-7l-4-4z" />
                  <path d="M12 7v10M7 12h10" stroke-linecap="round" />
              </svg>
+             @if (isset($pharmacySettings) && $pharmacySettings->logo_url)
+                 <img id="sidebarPharmacyLogo" src="{{ $pharmacySettings->logo_url }}" alt="Pharmacy Logo"
+                     class="h-full w-full object-contain bg-white p-1">
+             @else
+                 <img id="sidebarPharmacyLogo" src="" alt="Pharmacy Logo"
+                     class="hidden h-full w-full object-contain bg-white p-1">
+             @endif
          </div>
          <div>
-             <p class="text-lg font-bold tracking-tight text-white">PharmaCare</p>
+             <p class="text-lg font-bold tracking-tight text-white">{{ $pharmacySettings->pharmacy_name ?? 'PharmaCare' }}</p>
              <p class="text-xs font-medium text-slate-400">PHARMACY MANAGEMENT</p>
          </div>
          <button class="ml-auto rounded-lg p-2 text-slate-400 hover:bg-slate-100 lg:hidden"
@@ -180,11 +187,11 @@
      <div class="mt-6 px-4">
          <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Management</p>
          <nav class="space-y-1">
-             <a href="#reports"
+             {{-- <a href="#reports"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50"
                  onclick="setActive(this)"><span
                      class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500">▧</span>Reports
-                 & Analytics</a>
+                 & Analytics</a> --}}
 
              @can('roles.view')
                  <a href="{{ route('roles.index') }}"
@@ -214,7 +221,7 @@
                  Users
              </a>
 
-             <a href="#"
+             <a href="{{ route('activitylog.index') }}"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
                   {{ request()->routeIs('activitylog.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
@@ -225,6 +232,19 @@
                  </span>
 
                  Activity Log
+             </a>
+
+             <a href="{{ route('settings.index') }}"
+                 class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
+                  {{ request()->routeIs('settings.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
+
+                 <span
+                     class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
+                  {{ request()->routeIs('settings.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
+                     ⚙
+                 </span>
+
+                 Settings
              </a>
          </nav>
      </div>

@@ -141,7 +141,7 @@
                                 class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                 <option value="">Select Role</option>
                                 @foreach ($roles as $role)
-                                    <option value="{{ $role->name }}">
+                                    <option value="{{ $role->name }}" data-global="{{ in_array($role->name, ['Super Admin', 'Admin'], true) ? '1' : '0' }}">
                                         {{ $role->name }}
                                     </option>
                                 @endforeach
@@ -150,37 +150,15 @@
                             <span class="role_error text-sm text-red-500"></span>
                         </div>
 
-                        {{-- Branches --}}
-                        <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700">
-                                Assign Branches <span class="text-red-500">*</span>
+                        {{-- Branch --}}
+                        <div id="branchFieldWrapper">
+                            <label for="user_branch_id" class="mb-2 block text-sm font-medium text-gray-700">
+                                Branch <span id="branchRequiredMark" class="text-red-500">*</span>
                             </label>
 
-                            <div class="space-y-2 rounded-lg border border-gray-200 p-3">
-                                @foreach ($branches as $branch)
-                                    <label class="flex items-center gap-3">
-                                        <input type="checkbox" name="branches[]" value="{{ $branch->id }}"
-                                            class="h-4 w-4 rounded border-gray-300 text-blue-600">
-
-                                        <span class="text-sm text-gray-700">
-                                            {{ $branch->name }}
-                                        </span>
-                                    </label>
-                                @endforeach
-                            </div>
-
-                            <span class="branches_error text-sm text-red-500"></span>
-                        </div>
-
-                        {{-- Default Branch --}}
-                        <div>
-                            <label for="default_branch" class="mb-2 block text-sm font-medium text-gray-700">
-                                Default Branch <span class="text-red-500">*</span>
-                            </label>
-
-                            <select name="default_branch" id="default_branch"
+                            <select name="branch_id" id="user_branch_id"
                                 class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                                <option value="">Select Default Branch</option>
+                                <option value="">Select Branch</option>
                                 @foreach ($branches as $branch)
                                     <option value="{{ $branch->id }}">
                                         {{ $branch->name }}
@@ -188,7 +166,11 @@
                                 @endforeach
                             </select>
 
-                            <span class="default_branch_error text-sm text-red-500"></span>
+                            <p id="branchAccessHint" class="mt-2 text-xs text-gray-500">
+                                Super Admin and Admin can access all branches. Other roles must be assigned to one branch.
+                            </p>
+
+                            <span class="branch_id_error text-sm text-red-500"></span>
                         </div>
 
                     </div>

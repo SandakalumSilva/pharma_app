@@ -5,71 +5,25 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\UserRequest;
 use App\Interfaces\UserInterface;
+use App\Interfaces\UserServiceInterface;
 use App\Jobs\SendUserPasswordSetupEmail;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Yajra\DataTables\Facades\DataTables;
+use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    protected $userRepository;
+    public function __construct(
+        protected UserServiceInterface $userService,
+        protected UserInterface $userRepository,
+    ) {}
 
-    public function __construct(UserInterface $userRepository)
+    public function getAllUsers(Request $request): JsonResponse|View
     {
-        $this->userRepository = $userRepository;
-    }
-
-    public function getAllUsers(Request $request)
-    {
-        $allUsers = $this->userRepository->getAllUsers($request);
-
         if ($request->ajax()) {
-
-            return DataTables::of($allUsers)
-
-                ->addIndexColumn()
-
-                // Display assigned branches
-                ->addColumn('branches', function ($user) {
-
-                    return $user->branches
-                        ->map(function ($branch) {
-
-                            $defaultLabel = $branch->pivot->is_default
-                                ? ' (Default)'
-                                : '';
-
-                            return '<span class="inline-block rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 mr-1 mb-1">'
-                                .e($branch->name.$defaultLabel)
-                                .'</span>';
-                        })
-                        ->implode(' ');
-                })
-
-                // Action buttons
-                ->addColumn('action', function ($user) {
-
-                    return '
-                <div class="flex justify-end gap-2">
-
-                    <button type="button"
-                        class="edit-user rounded-lg bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-100"
-                        data-id="'.$user->id.'">
-                        Edit
-                    </button>
-
-                    <button type="button"
-                        class="delete-user rounded-lg bg-red-50 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-100"
-                        data-id="'.$user->id.'">
-                        Delete
-                    </button>
-
-                </div>
-            ';
-                })
-
-                ->rawColumns(['branches', 'action'])
-                ->make(true);
+            return $this->userService->getDataTable($request);
         }
 
         $roles = $this->userRepository->getAllRoles();
@@ -78,22 +32,19 @@ class UserController extends Controller
         return view('webapps.user.user', compact('roles', 'branches'));
     }
 
-    public function addUser(UserRequest $request)
+    public function addUser(UserRequest $request): JsonResponse
     {
         try {
-            $user = $this->userRepository->addUser(
-                $request->validated()
-            );
+            $user = $this->userRepository->addUser($request->validated());
 
-            // SendUserPasswordSetupEmail::dispatch($user);
+            SendUserPasswordSetupEmail::dispatch($user);
 
             return response()->json([
                 'user' => $user,
                 'status' => true,
-                'message' => 'User created successfully. Password setup email sent!',
+                'message' => 'User created successfully.',
             ], 201);
         } catch (\Throwable $e) {
-
             Log::error('User creation failed', [
                 'error' => $e->getMessage(),
             ]);
@@ -105,16 +56,14 @@ class UserController extends Controller
         }
     }
 
-    public function editUser($id)
+    public function editUser(User $user): JsonResponse
     {
-        $user = $this->userRepository->editUser($id);
-
-        return response()->json($user);
+        return response()->json($this->userRepository->editUser($user));
     }
 
-    public function updateUser(UpdateUserRequest $request, $id)
+    public function updateUser(User $user, UpdateUserRequest $request): JsonResponse
     {
-        $result = $this->userRepository->updateUser($id, $request->validated());
+        $this->userRepository->updateUser($user, $request->validated());
 
         return response()->json([
             'status' => true,
@@ -122,9 +71,9 @@ class UserController extends Controller
         ]);
     }
 
-    public function deleteUser($id)
+    public function deleteUser(User $user): JsonResponse
     {
-        $this->userRepository->deleteUser($id);
+        $this->userRepository->deleteUser($user);
 
         return response()->json([
             'status' => true,

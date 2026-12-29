@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 trait RecordsActivity
 {
     protected function recordActivity(
-        User $actor,
+        ?User $actor,
         string $logName,
         string $event,
         string $description,

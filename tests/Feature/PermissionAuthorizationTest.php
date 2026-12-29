@@ -33,6 +33,8 @@ class PermissionAuthorizationTest extends TestCase
         'roles.create',
         'roles.edit',
         'roles.delete',
+        'settings.view',
+        'settings.edit',
     ];
 
     public function test_permission_seeder_is_idempotent_and_preserves_existing_data(): void
@@ -46,7 +48,7 @@ class PermissionAuthorizationTest extends TestCase
         $this->seed(PermissionSeeder::class);
         $this->seed(PermissionSeeder::class);
 
-        $this->assertSame(10, Permission::count());
+        $this->assertSame(12, Permission::count());
         $this->assertSame(1, Permission::where('name', 'dashboard.view')->count());
         $this->assertDatabaseHas('permissions', ['name' => 'custom.permission', 'guard_name' => 'web']);
         $this->assertTrue($pharmacist->fresh()->hasPermissionTo('dashboard.view'));
@@ -159,7 +161,8 @@ class PermissionAuthorizationTest extends TestCase
             ->assertSee('href="#returns"', false)
             ->assertSee('href="#reports"', false)
             ->assertSee('Users')
-            ->assertSee('Activity Log');
+            ->assertSee('Activity Log')
+            ->assertSee('href="'.route('settings.index').'"', false);
 
         $user->givePermissionTo(['branches.view', 'roles.view']);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -243,6 +246,6 @@ class PermissionAuthorizationTest extends TestCase
             ['branches.view', 'roles.view'],
             $manager->fresh()->getPermissionNames()->sort()->values()->all(),
         );
-        $this->assertSame(9, Permission::count());
+        $this->assertSame(11, Permission::count());
     }
 }

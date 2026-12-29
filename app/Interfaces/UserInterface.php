@@ -2,19 +2,34 @@
 
 namespace App\Interfaces;
 
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+
 interface UserInterface
 {
     public function getAllBranches();
 
     public function getAllRoles();
 
-    public function getAllUsers($request);
+    /**
+     * @return Builder<User>
+     */
+    public function getAllUsers($request): Builder;
 
-    public function addUser($request);
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function addUser(array $data): User;
 
-    public function editUser($request);
+    /**
+     * @return array<string, mixed>
+     */
+    public function editUser(User $user): array;
 
-    public function updateUser($id, $data);
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function updateUser(User $user, array $data): User;
 
-    public function deleteUser($id);
+    public function deleteUser(User $user): bool;
 }
