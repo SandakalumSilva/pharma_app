@@ -22,43 +22,45 @@
      <div class="px-4 pt-5">
          <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Workspace</p>
          <nav class="space-y-1" aria-label="Main navigation">
-             {{-- @can('dashboard.view') --}}
-                 <a href="{{ route('dashboard') }}"
-                     class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
-    {{ request()->routeIs('dashboard') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
-
-                     <span
-                         class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
-    {{ request()->routeIs('dashboard') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
-                         ▦
-                     </span>
-
-                     Dashboard
-                 </a>
-             {{-- @endcan --}}
-             <a href="{{ route('branch.all') }}"
+             <a href="{{ route('dashboard') }}"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
-    {{ request()->routeIs('branch.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
+     {{ request()->routeIs('dashboard') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
                  <span
                      class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
-    {{ request()->routeIs('branch.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
-                     ⌂
+     {{ request()->routeIs('dashboard') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
+                     ▦
                  </span>
 
-                 Branch Management
+                 Dashboard
              </a>
+
+             @can('branches.view')
+                 <a href="{{ route('branch.all') }}"
+                     class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
+     {{ request()->routeIs('branch.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
+
+                     <span
+                         class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
+     {{ request()->routeIs('branch.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
+                         ⌂
+                     </span>
+
+                     Branch Management
+                 </a>
+             @endcan
+
              {{-- Medicines & Products Dropdown --}}
              <details class="group" {{ request()->routeIs('medicine.*', 'category.*', 'product.*', 'unit.*') ? 'open' : '' }}>
 
                  <summary
                      class="nav-link flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 text-sm
-        {{ request()->routeIs('medicine.*', 'category.*', 'product.*', 'unit.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
+         {{ request()->routeIs('medicine.*', 'category.*', 'product.*', 'unit.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
                      <span class="flex items-center gap-3">
                          <span
                              class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
-                {{ request()->routeIs('medicine.*', 'category.*', 'product.*', 'unit.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
+                 {{ request()->routeIs('medicine.*', 'category.*', 'product.*', 'unit.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
                              ▤
                          </span>
 
@@ -75,65 +77,62 @@
                      {{-- Categories --}}
                      <a href="#"
                          class="block rounded-lg px-3 py-2 text-sm
-            {{ request()->routeIs('category.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
+             {{ request()->routeIs('category.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
                          Categories
                      </a>
 
                      {{-- Products --}}
                      <a href="#"
                          class="block rounded-lg px-3 py-2 text-sm
-            {{ request()->routeIs('product.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
+             {{ request()->routeIs('product.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
                          Products
                      </a>
 
                      {{-- Units --}}
-                     {{-- @can('units.view') --}}
-                         <a href="#"
-                             class="block rounded-lg px-3 py-2 text-sm
-                {{ request()->routeIs('unit.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
-                             Unit Management
-                         </a>
-                     {{-- @endcan --}}
+                     <a href="#"
+                         class="block rounded-lg px-3 py-2 text-sm
+                 {{ request()->routeIs('unit.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
+                         Unit Management
+                     </a>
 
                  </div>
              </details>
-             {{-- @can('customers.view') --}}
-                <a href="#"
-                    class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
-    {{ request()->routeIs('customer.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
-                    <span
-                        class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
-    {{ request()->routeIs('customer.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
-                        ♙
-                    </span>
+             <a href="#"
+                 class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
+     {{ request()->routeIs('customer.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
-                    Customer Management
-                </a>
-            {{-- @endcan --}}
-            {{-- @can('suppliers.view') --}}
-                 <a href="#"
-                     class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
+                 <span
+                     class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
+     {{ request()->routeIs('customer.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
+                     ♙
+                 </span>
+
+                 Customer Management
+             </a>
+
+             <a href="#"
+                 class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
      {{ request()->routeIs('supplier.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
-                     <span
-                         class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
+                 <span
+                     class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
      {{ request()->routeIs('supplier.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
-                         ♧
-                     </span>
+                     ♧
+                 </span>
 
-                     Supplier Management
-                 </a>
-             {{-- @endcan --}}
+                 Supplier Management
+             </a>
+
              {{-- Purchase Dropdown --}}
              <details class="group" {{ request()->routeIs('purchase.*', 'product_batch.*') ? 'open' : '' }}>
                  <summary
                      class="nav-link flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 text-sm
-         {{ request()->routeIs('purchase.*', 'product_batch.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
+             {{ request()->routeIs('purchase.*', 'product_batch.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
                      <span class="flex items-center gap-3">
                          <span
                              class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
-                 {{ request()->routeIs('purchase.*', 'product_batch.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
+                     {{ request()->routeIs('purchase.*', 'product_batch.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
                              P
                          </span>
                          Purchase
@@ -143,34 +142,34 @@
                  <div class="ml-7 mt-2 space-y-1 border-l border-blue-800 pl-4">
                      <a href="#"
                          class="block rounded-lg px-3 py-2 text-sm
-             {{ request()->routeIs('purchase.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
+                 {{ request()->routeIs('purchase.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
                          Purchase
                      </a>
                      <a href="#"
                          class="block rounded-lg px-3 py-2 text-sm
-             {{ request()->routeIs('product_batch.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
+                 {{ request()->routeIs('product_batch.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
                          Batch Purchase
                      </a>
                  </div>
              </details>
+
              <a href="#inventory"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50"
                  onclick="setActive(this)"><span
                      class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500">▥</span>Inventory</a>
+
              <a href="#sales"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50"
                  onclick="setActive(this)"><span
                      class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500">▣</span>POS
                  / Sales</a>
-             {{-- <a href="#customers"
-                 class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50"
-                 onclick="setActive(this)"><span
-                     class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500">♙</span>Customers</a> --}}
+
              <a href="#transfers"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50"
                  onclick="setActive(this)"><span
                      class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500">⇄</span>Stock
                  Transfers</a>
+
              <a href="#returns"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50"
                  onclick="setActive(this)"><span
@@ -186,41 +185,46 @@
                  onclick="setActive(this)"><span
                      class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500">▧</span>Reports
                  & Analytics</a>
-             <a href="#"
+
+             @can('roles.view')
+                 <a href="{{ route('roles.index') }}"
+                     class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
+                  {{ request()->routeIs('roles.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
+
+                     <span
+                         class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
+                  {{ request()->routeIs('roles.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
+                         ⚙
+                     </span>
+
+                     Roles
+                 </a>
+             @endcan
+
+             <a href="{{ route('user.all') }}"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
-                {{ request()->routeIs('role.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
+                  {{ request()->routeIs('user.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
                  <span
                      class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
-                {{ request()->routeIs('role.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
-                     ⚙
-                 </span>
-
-                 Role
-             </a>
-             <a href="#"
-                 class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
-                {{ request()->routeIs('user.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
-
-                 <span
-                     class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
-                {{ request()->routeIs('user.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
+                  {{ request()->routeIs('user.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
                      ⚙
                  </span>
 
                  Users
              </a>
+
              <a href="#"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
-                {{ request()->routeIs('activitylog.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
+                  {{ request()->routeIs('activitylog.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
                  <span
                      class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
-                {{ request()->routeIs('activitylog.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
+                  {{ request()->routeIs('activitylog.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
                      ⚙
                  </span>
 
-                Activity Log
+                 Activity Log
              </a>
          </nav>
      </div>
@@ -228,4 +232,4 @@
 
 
 
- </aside>
+  </aside>
