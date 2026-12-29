@@ -134,7 +134,11 @@ class RoleTest extends TestCase
         $this->assertTrue($role->hasPermissionTo('users.view'));
         $this->assertSame(2, $role->permissions()->count());
 
-        $this->assertDatabaseHas('activity_log', ['description' => 'role_created']);
+        $this->assertDatabaseHas('activity_log', [
+            'log_name' => 'roles',
+            'event' => 'created',
+            'description' => 'Created role Pharmacist.',
+        ]);
     }
 
     public function test_store_rejects_duplicate_name_and_invalid_permissions(): void
@@ -210,8 +214,16 @@ class RoleTest extends TestCase
         $this->assertTrue($role->hasPermissionTo('users.view'));
         $this->assertFalse($role->hasPermissionTo('roles.view'));
 
-        $this->assertDatabaseHas('activity_log', ['description' => 'role_updated']);
-        $this->assertDatabaseHas('activity_log', ['description' => 'permissions_assigned']);
+        $this->assertDatabaseHas('activity_log', [
+            'log_name' => 'roles',
+            'event' => 'updated',
+            'description' => 'Updated role Senior Pharmacist.',
+        ]);
+        $this->assertDatabaseHas('activity_log', [
+            'log_name' => 'roles',
+            'event' => 'permissions_assigned',
+            'description' => 'Assigned permissions to role Senior Pharmacist.',
+        ]);
     }
 
     public function test_update_without_permissions_keeps_existing_permissions(): void
@@ -269,7 +281,11 @@ class RoleTest extends TestCase
             ->assertJsonPath('message', 'Role deleted successfully!');
 
         $this->assertDatabaseMissing('roles', ['id' => $role->id]);
-        $this->assertDatabaseHas('activity_log', ['description' => 'role_deleted']);
+        $this->assertDatabaseHas('activity_log', [
+            'log_name' => 'roles',
+            'event' => 'deleted',
+            'description' => 'Deleted role Pharmacist.',
+        ]);
     }
 
     public function test_delete_rejects_protected_system_roles(): void

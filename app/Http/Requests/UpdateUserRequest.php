@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,7 +24,9 @@ class UpdateUserRequest extends FormRequest
      */
     public function rules(): array
     {
-        $userId = $this->route('id');
+        $boundUser = $this->route('user');
+        $userId = $boundUser instanceof User ? $boundUser->id : $boundUser;
+        $isGlobalRole = $this->isGlobalRole();
 
         return [
             'name' => ['required', 'string', 'max:255'],
@@ -39,25 +42,14 @@ class UpdateUserRequest extends FormRequest
                 'exists:roles,name',
             ],
 
-            'branches' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-
-            'branches.*' => [
-                'required',
-                'integer',
-                'distinct',
-                'exists:branches,id',
-            ],
-
-            'default_branch' => [
-                'required',
-                'integer',
-                'exists:branches,id',
-                'in:'.implode(',', $this->input('branches', [])),
-            ],
+            'branch_id' => $isGlobalRole
+                ? ['nullable', 'integer', 'exists:branches,id']
+                : ['required', 'integer', 'exists:branches,id'],
         ];
+    }
+
+    private function isGlobalRole(): bool
+    {
+        return in_array((string) $this->input('role'), ['Super Admin', 'Admin'], true);
     }
 }

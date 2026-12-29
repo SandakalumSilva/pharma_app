@@ -33,7 +33,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Branches assigned to the user, with the default branch flag on the pivot.
+     * Branches assigned to the user.
      *
      * @return BelongsToMany<Branch, $this>
      */
@@ -42,5 +42,13 @@ class User extends Authenticatable
         return $this->belongsToMany(Branch::class, 'user_branches')
             ->withPivot('is_default')
             ->withTimestamps();
+    }
+
+    /**
+     * Determine if the user can access all branches without an explicit assignment.
+     */
+    public function hasGlobalBranchAccess(): bool
+    {
+        return $this->hasAnyRole(['Super Admin', 'Admin']);
     }
 }

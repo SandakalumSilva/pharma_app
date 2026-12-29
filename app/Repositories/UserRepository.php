@@ -6,10 +6,10 @@ use App\Interfaces\UserInterface;
 use App\Models\Branch;
 use App\Models\User;
 use App\Traits\RecordsActivity;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 
@@ -31,41 +31,31 @@ class UserRepository implements UserInterface
         return $branches;
     }
 
-    public function getAllUsers($request)
+    /**
+     * @return Builder<User>
+     */
+    public function getAllUsers($request): Builder
     {
-        $allUsers = User::with('branches')
+        return User::with(['branches', 'roles'])
             ->orderBy('id', 'desc');
-
-        return $allUsers;
     }
 
-    public function addUser($data): User
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function addUser(array $data): User
     {
         return DB::transaction(function () use ($data) {
-
-            // Create user
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'password' => Hash::make(Str::random(64)),
             ]);
 
-            // Prepare branch assignments
-            $branches = [];
+            $this->syncUserBranch($user, $data);
+            $user->syncRoles([$data['role']]);
+            $assignedBranchName = $user->branches->first()?->name;
 
-            foreach ($data['branches'] as $branchId) {
-                $branches[$branchId] = [
-                    'is_default' => (int) $branchId === (int) $data['default_branch'],
-                ];
-            }
-
-            // Assign branches
-            $user->branches()->sync($branches);
-
-            // Assign role
-            $user->assignRole($data['role']);
-
-            // Activity log
             $this->recordActivity(
                 Auth::user(),
                 'users',
@@ -74,7 +64,8 @@ class UserRepository implements UserInterface
                 [
                     'user_id' => $user->id,
                     'role' => $data['role'],
-                    'branches' => $data['branches'],
+                    'branch_id' => $data['branch_id'] ?? null,
+                    'branch_name' => $assignedBranchName,
                 ],
                 $user
             );
@@ -83,57 +74,39 @@ class UserRepository implements UserInterface
         });
     }
 
-    public function editUser($id)
+    /**
+     * @return array<string, mixed>
+     */
+    public function editUser(User $user): array
     {
-        $user = User::with(['branches', 'roles'])
-            ->findOrFail($id);
+        $user->load(['branches', 'roles']);
+        $assignedBranch = $user->branches->first();
 
         return [
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
-
-            // Assigned role
             'role' => $user->roles->first()?->name,
-
-            // Assigned branches with pivot information
-            'branches' => $user->branches->map(function ($branch) {
-                return [
-                    'id' => $branch->id,
-                    'name' => $branch->name,
-                    'pivot' => [
-                        'is_default' => $branch->pivot->is_default,
-                    ],
-                ];
-            }),
+            'has_global_branch_access' => $this->hasGlobalBranchAccess($user),
+            'branch_id' => $assignedBranch?->id,
+            'branch_name' => $assignedBranch?->name,
         ];
     }
 
-    public function updateUser($id, $data)
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function updateUser(User $user, array $data): User
     {
-        return DB::transaction(function () use ($id, $data) {
-
-            $user = User::findOrFail($id);
-
-            // Update basic user information
+        return DB::transaction(function () use ($user, $data) {
             $user->update([
                 'name' => $data['name'],
                 'email' => $data['email'],
             ]);
 
-            // Update branch assignments
-            $branches = [];
-
-            foreach ($data['branches'] as $branchId) {
-                $branches[$branchId] = [
-                    'is_default' => $branchId == $data['default_branch'] ? 1 : 0,
-                ];
-            }
-
-            $user->branches()->sync($branches);
-
-            // Update assigned role
-            $user->syncRoles($data['role']);
+            $this->syncUserBranch($user, $data);
+            $user->syncRoles([$data['role']]);
+            $assignedBranchName = $user->branches->first()?->name;
 
             $actor = Auth::user();
             $this->recordActivity(
@@ -143,6 +116,9 @@ class UserRepository implements UserInterface
                 "Updated user {$user->name}.",
                 [
                     'user_id' => $user->id,
+                    'role' => $data['role'],
+                    'branch_id' => $data['branch_id'] ?? null,
+                    'branch_name' => $assignedBranchName,
                 ],
                 $user
             );
@@ -151,13 +127,11 @@ class UserRepository implements UserInterface
         });
     }
 
-    public function deleteUser($id)
+    public function deleteUser(User $user): bool
     {
-        return DB::transaction(function () use ($id) {
-
-            $user = User::findOrFail($id);
-
+        return DB::transaction(function () use ($user) {
             $actor = Auth::user();
+            $assignedBranch = $user->branches->first();
             $this->recordActivity(
                 $actor,
                 'users',
@@ -165,20 +139,43 @@ class UserRepository implements UserInterface
                 "Deleted user {$user->name}.",
                 [
                     'user_id' => $user->id,
+                    'branch_id' => $assignedBranch?->id,
+                    'branch_name' => $assignedBranch?->name,
                 ],
                 $user
             );
 
-            // Remove branch assignments
             $user->branches()->detach();
-
-            // Remove assigned roles
             $user->syncRoles([]);
-
-            // Delete user
             $user->delete();
 
             return true;
         });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function syncUserBranch(User $user, array $data): void
+    {
+        if ($this->isGlobalRole($data['role'] ?? null)) {
+            $user->branches()->sync([]);
+
+            return;
+        }
+
+        $branchId = $data['branch_id'] ?? null;
+
+        $user->branches()->sync($branchId ? [(int) $branchId] : []);
+    }
+
+    private function isGlobalRole(?string $role): bool
+    {
+        return in_array((string) $role, ['Super Admin', 'Admin'], true);
+    }
+
+    private function hasGlobalBranchAccess(User $user): bool
+    {
+        return $user->hasAnyRole(['Super Admin', 'Admin']);
     }
 }

@@ -22,18 +22,21 @@ class UserRequest extends FormRequest
      */
     public function rules(): array
     {
+        $isGlobalRole = $this->isGlobalRole();
+
         return [
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'unique:users,email'],
             'role' => ['required', 'exists:roles,name'],
 
-            'branches' => ['required', 'array', 'min:1'],
-            'branches.*' => ['required', 'exists:branches,id'],
-
-            'default_branch' => [
-                'required',
-                'exists:branches,id',
-            ],
+            'branch_id' => $isGlobalRole
+                ? ['nullable', 'integer', 'exists:branches,id']
+                : ['required', 'integer', 'exists:branches,id'],
         ];
+    }
+
+    private function isGlobalRole(): bool
+    {
+        return in_array((string) $this->input('role'), ['Super Admin', 'Admin'], true);
     }
 }

@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -81,10 +83,22 @@ Route::prefix('user')->middleware(['auth'])->controller(UserController::class)->
     function () {
         Route::get('/', 'getAllUsers')->name('user.all');
         Route::post('/add', 'addUser')->name('user.add');
-        Route::get('/edit/{id}', 'editUser')->name('user.edit');
-        Route::put('/update/{id}', 'updateUser')->name('user.update');
-        Route::delete('/delete/{id}', 'deleteUser')->name('user.delete');
+        Route::get('/edit/{user}', 'editUser')->name('user.edit');
+        Route::put('/update/{user}', 'updateUser')->name('user.update');
+        Route::delete('/delete/{user}', 'deleteUser')->name('user.delete');
     }
 );
+
+Route::prefix('activity-log')->middleware(['auth'])->controller(ActivityLogController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('activitylog.index');
+        Route::get('/data', 'data')->name('activitylog.data');
+    });
+
+Route::prefix('settings')->middleware(['auth'])->controller(SettingController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('settings.index');
+        Route::put('/', 'update')->name('settings.update');
+    });
 
 require __DIR__.'/auth.php';
