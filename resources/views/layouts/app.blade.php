@@ -73,7 +73,7 @@
 
                         <div class="hidden text-left sm:block">
                             <p class="text-xs font-semibold text-slate-800">{{Auth::user()->name}}</p>
-                            <p class="text-[10px] text-slate-400">{{ Auth::user()->roles->first()?->name }}</p>
+                            <p class="text-[10px] text-slate-400"></p>
                         </div>
 
                         <span id="dropdownArrow" class="hidden text-xs text-slate-400 transition-transform sm:block">

@@ -22,7 +22,7 @@
      <div class="px-4 pt-5">
          <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Workspace</p>
          <nav class="space-y-1" aria-label="Main navigation">
-             @can('dashboard.view')
+             {{-- @can('dashboard.view') --}}
                  <a href="{{ route('dashboard') }}"
                      class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
     {{ request()->routeIs('dashboard') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
@@ -35,7 +35,7 @@
 
                      Dashboard
                  </a>
-             @endcan
+             {{-- @endcan --}}
              <a href="{{ route('branch.all') }}"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
     {{ request()->routeIs('branch.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
@@ -73,14 +73,14 @@
                  <div class="ml-7 mt-2 space-y-1 border-l border-blue-800 pl-4">
 
                      {{-- Categories --}}
-                     <a href="{{ route('category.all') }}"
+                     <a href="#"
                          class="block rounded-lg px-3 py-2 text-sm
             {{ request()->routeIs('category.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
                          Categories
                      </a>
 
                      {{-- Products --}}
-                     <a href="{{ route('product.all') }}"
+                     <a href="#"
                          class="block rounded-lg px-3 py-2 text-sm
             {{ request()->routeIs('product.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
                          Products
@@ -88,7 +88,7 @@
 
                      {{-- Units --}}
                      {{-- @can('units.view') --}}
-                         <a href="{{ route('unit.all') }}"
+                         <a href="#"
                              class="block rounded-lg px-3 py-2 text-sm
                 {{ request()->routeIs('unit.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
                              Unit Management
@@ -98,7 +98,7 @@
                  </div>
              </details>
              {{-- @can('customers.view') --}}
-                <a href="{{ route('customer.all') }}"
+                <a href="#"
                     class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
     {{ request()->routeIs('customer.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
@@ -112,7 +112,7 @@
                 </a>
             {{-- @endcan --}}
             {{-- @can('suppliers.view') --}}
-                 <a href="{{ route('supplier.all') }}"
+                 <a href="#"
                      class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
      {{ request()->routeIs('supplier.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
@@ -141,12 +141,12 @@
                      <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-open:rotate-180"></i>
                  </summary>
                  <div class="ml-7 mt-2 space-y-1 border-l border-blue-800 pl-4">
-                     <a href="{{ route('purchase.all') }}"
+                     <a href="#"
                          class="block rounded-lg px-3 py-2 text-sm
              {{ request()->routeIs('purchase.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
                          Purchase
                      </a>
-                     <a href="{{ route('product_batch.all') }}"
+                     <a href="#"
                          class="block rounded-lg px-3 py-2 text-sm
              {{ request()->routeIs('product_batch.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
                          Batch Purchase
@@ -186,7 +186,7 @@
                  onclick="setActive(this)"><span
                      class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500">▧</span>Reports
                  & Analytics</a>
-             <a href="{{ route('role.all') }}"
+             <a href="#"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
                 {{ request()->routeIs('role.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
@@ -198,7 +198,7 @@
 
                  Role
              </a>
-             <a href="{{ route('user.all') }}"
+             <a href="#"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
                 {{ request()->routeIs('user.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
