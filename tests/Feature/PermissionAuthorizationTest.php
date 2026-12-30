@@ -197,7 +197,7 @@ class PermissionAuthorizationTest extends TestCase
         $response->assertDontSee('href="'.route('category.index').'"', false);
         $response->assertDontSee('Medicines & Products', false);
         $response->assertSee('href="'.route('dashboard').'"', false)
-            ->assertSee('Customer Management')
+            ->assertDontSee('Customer Management')
             ->assertSee('Supplier Management')
             ->assertSee('Batch Purchase')
             ->assertSee('href="#inventory"', false)
@@ -208,7 +208,7 @@ class PermissionAuthorizationTest extends TestCase
             ->assertSee('Activity Log')
             ->assertSee('href="'.route('settings.index').'"', false);
 
-        $user->givePermissionTo(['branches.view', 'roles.view', 'units.view', 'categories.view']);
+        $user->givePermissionTo(['branches.view', 'roles.view', 'units.view', 'categories.view', 'customers.view']);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $this->actingAs($user)->get(route('profile.edit'))
@@ -217,7 +217,9 @@ class PermissionAuthorizationTest extends TestCase
             ->assertSee('href="'.route('roles.index').'"', false)
             ->assertSee('Medicines & Products', false)
             ->assertSee('href="'.route('unit.index').'"', false)
-            ->assertSee('href="'.route('category.index').'"', false);
+            ->assertSee('href="'.route('category.index').'"', false)
+            ->assertSee('href="'.route('customer.index').'"', false)
+            ->assertSee('Customer Management');
     }
 
     public function test_role_management_dynamically_displays_all_seeded_permissions(): void

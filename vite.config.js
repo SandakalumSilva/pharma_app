@@ -17,6 +17,7 @@ export default defineConfig({
                 'resources/js/unit.js',
                 'resources/js/category.js',
                 'resources/js/product.js',
+                'resources/js/customer.js',
             ],
             refresh: true,
         }),
