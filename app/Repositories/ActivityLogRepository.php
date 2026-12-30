@@ -20,7 +20,10 @@ class ActivityLogRepository implements ActivityLogInterface
             ->where(function (Builder $query): void {
                 $query->whereNotNull('properties->branch_id')
                     ->orWhere('log_name', 'roles')
-                    ->orWhere('log_name', 'settings');
+                    ->orWhere('log_name', 'settings')
+                    ->orWhere('log_name', 'units')
+                    ->orWhere('log_name', 'categories')
+                    ->orWhere('log_name', 'products');
             });
 
         $user = Auth::user();

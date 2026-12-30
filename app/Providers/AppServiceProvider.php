@@ -4,10 +4,15 @@ namespace App\Providers;
 
 use App\Interfaces\ActivityLogServiceInterface;
 use App\Interfaces\BranchServiceInterface;
+use App\Interfaces\CategoryServiceInterface;
+use App\Interfaces\UnitServiceInterface;
 use App\Interfaces\UserServiceInterface;
 use App\Services\ActivityLogService;
 use App\Services\BranchService;
+use App\Services\CategoryService;
+use App\Services\ProductService;
 use App\Services\SettingService;
+use App\Services\UnitService;
 use App\Services\UserService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\View as ViewFacade;
@@ -22,8 +27,11 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(ActivityLogServiceInterface::class, ActivityLogService::class);
         $this->app->bind(BranchServiceInterface::class, BranchService::class);
+        $this->app->bind(CategoryServiceInterface::class, CategoryService::class);
+        $this->app->bind(UnitServiceInterface::class, UnitService::class);
         $this->app->bind(UserServiceInterface::class, UserService::class);
         $this->app->bind(SettingService::class);
+        $this->app->bind(ProductService::class);
     }
 
     /**
