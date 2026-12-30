@@ -35,7 +35,7 @@ class ActivityLogService implements ActivityLogServiceInterface
                 $branchId = $activity->getProperty('branch_id');
 
                 if ($branchId === null) {
-                    return in_array($activity->log_name, ['roles', 'settings'], true)
+                    return in_array($activity->log_name, ['roles', 'settings', 'units', 'categories', 'products'], true)
                         ? '<span class="inline-block rounded-md bg-purple-50 px-2 py-1 text-xs font-medium text-purple-700">Global</span>'
                         : '-';
                 }

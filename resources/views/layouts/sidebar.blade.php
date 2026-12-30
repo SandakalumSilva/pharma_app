@@ -58,52 +58,61 @@
              @endcan
 
              {{-- Medicines & Products Dropdown --}}
-             <details class="group" {{ request()->routeIs('medicine.*', 'category.*', 'product.*', 'unit.*') ? 'open' : '' }}>
+            @canany(['categories.view', 'products.view', 'units.view'])
+                <details class="group"
+                    {{ request()->routeIs('medicine.*', 'category.*', 'product.*', 'unit.*') ? 'open' : '' }}>
 
-                 <summary
-                     class="nav-link flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 text-sm
-         {{ request()->routeIs('medicine.*', 'category.*', 'product.*', 'unit.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
+                    <summary
+                        class="nav-link flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 text-sm
+        {{ request()->routeIs('medicine.*', 'category.*', 'product.*', 'unit.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
-                     <span class="flex items-center gap-3">
-                         <span
-                             class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
-                 {{ request()->routeIs('medicine.*', 'category.*', 'product.*', 'unit.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
-                             ▤
-                         </span>
+                        <span class="flex items-center gap-3">
+                            <span
+                                class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
+                {{ request()->routeIs('medicine.*', 'category.*', 'product.*', 'unit.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
+                                ?
+                            </span>
 
-                         Medicines & Products
-                     </span>
+                            Medicines & Products
+                        </span>
 
-                     <i
-                         class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-open:rotate-180"></i>
-                 </summary>
+                        <i
+                            class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-open:rotate-180"></i>
+                    </summary>
 
-                 {{-- Submenu --}}
-                 <div class="ml-7 mt-2 space-y-1 border-l border-blue-800 pl-4">
+                    {{-- Submenu --}}
+                    <div class="ml-7 mt-2 space-y-1 border-l border-blue-800 pl-4">
 
-                     {{-- Categories --}}
-                     <a href="#"
-                         class="block rounded-lg px-3 py-2 text-sm
-             {{ request()->routeIs('category.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
-                         Categories
-                     </a>
+                        {{-- Categories --}}
+                        @can('categories.view')
+                            <a href="{{ route('category.index') }}"
+                                class="block rounded-lg px-3 py-2 text-sm
+            {{ request()->routeIs('category.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
+                                Categories
+                            </a>
+                        @endcan
 
-                     {{-- Products --}}
-                     <a href="#"
-                         class="block rounded-lg px-3 py-2 text-sm
-             {{ request()->routeIs('product.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
-                         Products
-                     </a>
+                        {{-- Products --}}
+                        @can('products.view')
+                            <a href="{{ route('product.index') }}"
+                                class="block rounded-lg px-3 py-2 text-sm
+            {{ request()->routeIs('product.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
+                                Products
+                            </a>
+                        @endcan
 
-                     {{-- Units --}}
-                     <a href="#"
-                         class="block rounded-lg px-3 py-2 text-sm
-                 {{ request()->routeIs('unit.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
-                         Unit Management
-                     </a>
+                        {{-- Units --}}
+                        @can('units.view')
+                            <a href="{{ route('unit.index') }}"
+                                class="block rounded-lg px-3 py-2 text-sm
+                {{ request()->routeIs('unit.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:bg-blue-900 hover:text-white' }}">
+                                Unit Management
+                            </a>
+                        @endcan
 
-                 </div>
-             </details>
+                    </div>
+                </details>
+            @endcanany
 
              <a href="#"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
@@ -112,7 +121,7 @@
                  <span
                      class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
      {{ request()->routeIs('customer.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
-                     ♙
+                     ?
                  </span>
 
                  Customer Management

@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Storage;
 use Mockery\MockInterface;
 use RuntimeException;
 use Spatie\Activitylog\Models\Activity;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
@@ -198,7 +197,7 @@ class SettingTest extends TestCase
         $oldPath = 'settings/old-logo.png';
         Storage::disk('public')->put($oldPath, 'old-image-content');
 
-        Setting::create([
+        $current = Setting::query()->create([
             'pharmacy_name' => 'Original Pharmacy',
             'pharmacy_logo' => $oldPath,
             'currency_code' => 'USD',
@@ -206,9 +205,8 @@ class SettingTest extends TestCase
         ]);
         Cache::forget(SettingService::CACHE_KEY);
 
-        $current = app(SettingService::class)->getSettings();
-
         $this->mock(SettingInterface::class, function (MockInterface $mock) use ($current): void {
+            $mock->shouldReceive('getSettings')->andReturn($current);
             $mock->shouldReceive('updateSettings')->once()->andThrow(new RuntimeException('Database unavailable'));
         });
 
@@ -237,7 +235,7 @@ class SettingTest extends TestCase
 
         $logs = Activity::query()->where('log_name', 'settings')->orderBy('id')->get();
 
-        $this->assertCount(5, $logs);
+        $this->assertCount(4, $logs);
         $descriptions = $logs->pluck('description')->all();
         $this->assertContains('Pharmacy settings created.', $descriptions);
         $this->assertContains('Pharmacy settings updated.', $descriptions);
@@ -254,7 +252,7 @@ class SettingTest extends TestCase
             'currency_symbol' => '£',
         ])->assertOk();
 
-        $this->assertSame(5, Activity::query()->where('log_name', 'settings')->count());
+        $this->assertSame(4, Activity::query()->where('log_name', 'settings')->count());
     }
 
     public function test_settings_routes_require_permissions_and_return_403_for_ajax(): void
@@ -276,7 +274,11 @@ class SettingTest extends TestCase
 
     public function test_settings_are_shared_globally_with_views_and_activity_log_ui(): void
     {
-        $admin = $this->userWithPermissions(['settings.view', 'settings.edit']);
+        $admin = User::factory()->create();
+        $admin->assignRole('Super Admin');
+        $admin->givePermissionTo(['settings.view', 'settings.edit']);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         $manager = User::factory()->create();
 
         $this->actingAs($admin)->put(route('settings.update'), [

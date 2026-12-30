@@ -24,17 +24,63 @@ class PermissionAuthorizationTest extends TestCase
 
     /** @var list<string> */
     private const SEEDED_PERMISSIONS = [
-        'dashboard.view',
-        'branches.view',
+        'activitylog.view',
         'branches.create',
-        'branches.edit',
         'branches.delete',
-        'roles.view',
+        'branches.edit',
+        'branches.view',
+        'categories.create',
+        'categories.delete',
+        'categories.edit',
+        'categories.view',
+        'customers.create',
+        'customers.delete',
+        'customers.edit',
+        'customers.view',
+        'dashboard.view',
+        'inventory.create',
+        'inventory.delete',
+        'inventory.edit',
+        'inventory.view',
+        'product_batches.view',
+        'products.create',
+        'products.delete',
+        'products.edit',
+        'products.view',
+        'purchases.create',
+        'purchases.delete',
+        'purchases.edit',
+        'purchases.view',
+        'returns.create',
+        'returns.delete',
+        'returns.edit',
+        'returns.view',
         'roles.create',
-        'roles.edit',
         'roles.delete',
-        'settings.view',
+        'roles.edit',
+        'roles.view',
+        'sales.create',
+        'sales.delete',
+        'sales.edit',
+        'sales.view',
         'settings.edit',
+        'settings.view',
+        'stock_transfers.create',
+        'stock_transfers.delete',
+        'stock_transfers.edit',
+        'stock_transfers.view',
+        'suppliers.create',
+        'suppliers.delete',
+        'suppliers.edit',
+        'suppliers.view',
+        'units.create',
+        'units.delete',
+        'units.edit',
+        'units.view',
+        'users.create',
+        'users.delete',
+        'users.edit',
+        'users.view',
     ];
 
     public function test_permission_seeder_is_idempotent_and_preserves_existing_data(): void
@@ -48,7 +94,7 @@ class PermissionAuthorizationTest extends TestCase
         $this->seed(PermissionSeeder::class);
         $this->seed(PermissionSeeder::class);
 
-        $this->assertSame(12, Permission::count());
+        $this->assertSame(count(self::SEEDED_PERMISSIONS) + 1, Permission::count());
         $this->assertSame(1, Permission::where('name', 'dashboard.view')->count());
         $this->assertDatabaseHas('permissions', ['name' => 'custom.permission', 'guard_name' => 'web']);
         $this->assertTrue($pharmacist->fresh()->hasPermissionTo('dashboard.view'));
@@ -138,7 +184,7 @@ class PermissionAuthorizationTest extends TestCase
         $this->actingAs($user)->get(route('roles.index'))->assertStatus(403);
     }
 
-    public function test_sidebar_gates_only_branch_and_role_items_with_permissions(): void
+    public function test_sidebar_gates_protected_navigation_items_with_permissions(): void
     {
         $this->seed(PermissionSeeder::class);
 
@@ -147,11 +193,10 @@ class PermissionAuthorizationTest extends TestCase
 
         $response->assertDontSee('href="'.route('branch.all').'"', false);
         $response->assertDontSee('href="'.route('roles.index').'"', false);
+        $response->assertDontSee('href="'.route('unit.index').'"', false);
+        $response->assertDontSee('href="'.route('category.index').'"', false);
+        $response->assertDontSee('Medicines & Products', false);
         $response->assertSee('href="'.route('dashboard').'"', false)
-            ->assertSee('Medicines & Products', false)
-            ->assertSee('Categories')
-            ->assertSee('Products')
-            ->assertSee('Unit Management')
             ->assertSee('Customer Management')
             ->assertSee('Supplier Management')
             ->assertSee('Batch Purchase')
@@ -159,18 +204,20 @@ class PermissionAuthorizationTest extends TestCase
             ->assertSee('href="#sales"', false)
             ->assertSee('href="#transfers"', false)
             ->assertSee('href="#returns"', false)
-            ->assertSee('href="#reports"', false)
             ->assertSee('Users')
             ->assertSee('Activity Log')
             ->assertSee('href="'.route('settings.index').'"', false);
 
-        $user->givePermissionTo(['branches.view', 'roles.view']);
+        $user->givePermissionTo(['branches.view', 'roles.view', 'units.view', 'categories.view']);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $this->actingAs($user)->get(route('profile.edit'))
             ->assertOk()
             ->assertSee('href="'.route('branch.all').'"', false)
-            ->assertSee('href="'.route('roles.index').'"', false);
+            ->assertSee('href="'.route('roles.index').'"', false)
+            ->assertSee('Medicines & Products', false)
+            ->assertSee('href="'.route('unit.index').'"', false)
+            ->assertSee('href="'.route('category.index').'"', false);
     }
 
     public function test_role_management_dynamically_displays_all_seeded_permissions(): void
@@ -246,6 +293,6 @@ class PermissionAuthorizationTest extends TestCase
             ['branches.view', 'roles.view'],
             $manager->fresh()->getPermissionNames()->sort()->values()->all(),
         );
-        $this->assertSame(11, Permission::count());
+        $this->assertSame(count(self::SEEDED_PERMISSIONS), Permission::count());
     }
 }

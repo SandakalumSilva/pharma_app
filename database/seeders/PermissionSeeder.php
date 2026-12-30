@@ -14,9 +14,45 @@ class PermissionSeeder extends Seeder
      * @var array<string, list<string>>
      */
     private const PERMISSIONS = [
+        // Dashboard
         'dashboard' => ['view'],
+
+        // Branch Management
         'branches' => ['view', 'create', 'edit', 'delete'],
+
+        // Medicines & Products
+        'categories' => ['view', 'create', 'edit', 'delete'],
+        'products' => ['view', 'create', 'edit', 'delete'],
+        'units' => ['view', 'create', 'edit', 'delete'],
+
+        // Customer & Supplier Management
+        'customers' => ['view', 'create', 'edit', 'delete'],
+        'suppliers' => ['view', 'create', 'edit', 'delete'],
+
+        // Purchase Management
+        'purchases' => ['view', 'create', 'edit', 'delete'],
+        'product_batches' => ['view'],
+
+        // Inventory
+        'inventory' => ['view', 'create', 'edit', 'delete'],
+
+        // POS & Sales
+        'sales' => ['view', 'create', 'edit', 'delete'],
+
+        // Stock Transfers
+        'stock_transfers' => ['view', 'create', 'edit', 'delete'],
+
+        // Returns
+        'returns' => ['view', 'create', 'edit', 'delete'],
+
+        // User & Role Management
         'roles' => ['view', 'create', 'edit', 'delete'],
+        'users' => ['view', 'create', 'edit', 'delete'],
+
+        // Activity Log
+        'activitylog' => ['view'],
+
+        // Settings
         'settings' => ['view', 'edit'],
     ];
 
