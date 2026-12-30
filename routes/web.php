@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
@@ -190,6 +191,39 @@ Route::prefix('products')
         Route::delete('/{product}', 'deleteProduct')
             ->middleware('can:products.delete')
             ->name('product.destroy');
+    });
+
+Route::prefix('customers')
+    ->middleware(['auth'])
+    ->controller(CustomerController::class)
+    ->group(function () {
+        Route::get('/', 'index')
+            ->middleware('can:customers.view')
+            ->name('customer.index');
+
+        Route::get('/data', 'data')
+            ->middleware('can:customers.view')
+            ->name('customer.data');
+
+        Route::post('/', 'store')
+            ->middleware('can:customers.create')
+            ->name('customer.store');
+
+        Route::get('/{customer}/edit', 'edit')
+            ->middleware('can:customers.edit')
+            ->name('customer.edit');
+
+        Route::get('/{customer}', 'show')
+            ->middleware('can:customers.view')
+            ->name('customer.show');
+
+        Route::put('/{customer}', 'update')
+            ->middleware('can:customers.edit')
+            ->name('customer.update');
+
+        Route::delete('/{customer}', 'destroy')
+            ->middleware('can:customers.delete')
+            ->name('customer.destroy');
     });
 
 require __DIR__.'/auth.php';

@@ -114,18 +114,20 @@
                 </details>
             @endcanany
 
-             <a href="#"
-                 class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
-     {{ request()->routeIs('customer.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
+             @can('customers.view')
+                 <a href="{{ route('customer.index') }}"
+                     class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
+         {{ request()->routeIs('customer.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-blue-900' }}">
 
-                 <span
-                     class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
-     {{ request()->routeIs('customer.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
-                     ?
-                 </span>
+                     <span
+                         class="nav-icon flex h-8 w-8 items-center justify-center rounded-lg
+         {{ request()->routeIs('customer.*') ? 'bg-blue-500 text-white' : 'bg-blue-950 text-slate-300' }}">
+                         ?
+                     </span>
 
-                 Customer Management
-             </a>
+                     Customer Management
+                 </a>
+             @endcan
 
              <a href="#"
                  class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm
